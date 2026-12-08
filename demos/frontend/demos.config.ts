@@ -31,6 +31,8 @@ export type DemoView =
   | 'agentPlan'
   | 'agentGraph'
   | 'agentGuard'
+  | 'ragEmbedding'
+  | 'ragSplit'
   | 'placeholder'
 
 export interface DemoEndpoint {
@@ -486,10 +488,38 @@ export const DEMO_SERVICES: DemoService[] = [
     title: 'RAG 与记忆',
     subtitle: 'LangChain4j + 本地 embedding + Redis 向量库',
     codeDir: 'demos/backend/src/main/java/com/example/demos/stage04',
-    status: 'planned',
+    status: 'ready',
     endpoints: [
-      planned('rag', 'embedding', '向量相似度', '/stage/04/embedding/similarity'),
-      planned('rag', 'split', '切块对照', '/stage/04/split'),
+      {
+        id: 'embedding',
+        title: '向量相似度',
+        description:
+          'POST /api/stage/04/embedding/similarity。传两句话，返回 512 维向量、余弦相似度和前 8 维。三组对照：同义句 0.7~0.9、无关句 0.2~0.4、同一句 1.0。',
+        route: '/demos/rag/embedding',
+        method: 'POST',
+        apiPath: '/stage/04/embedding/similarity',
+        view: 'ragEmbedding',
+        learning: {
+          plan: ['S4-T1'],
+          stageDoc: '第 2 天 · 【写代码】Embedding',
+          notes: ['K3 文本到向量', 'K4 余弦相似度三个锚点', 'K5 本地 ONNX 选型'],
+        },
+      },
+      {
+        id: 'split',
+        title: '切块对照',
+        description:
+          'POST /api/stage/04/split。同一份文档按 chunkSize / overlap / strategy 切成不同粒度，返回块数、每块字数、head（前 40 字）和 tail（后 20 字）。三组对照：300/30 recursive、100/0 切太碎、300/60 paragraph。',
+        route: '/demos/rag/split',
+        method: 'POST',
+        apiPath: '/stage/04/split',
+        view: 'ragSplit',
+        learning: {
+          plan: ['S4-T2'],
+          stageDoc: '第 3 天 · 【写代码】切块',
+          notes: ['K6 块大小 / 重叠 / 按段落', 'K7 切块丢上下文'],
+        },
+      },
       planned('rag', 'retrieve', '检索结果', '/stage/04/retrieve'),
       planned('rag', 'query', '检索问答', '/stage/04/query'),
       planned('rag', 'query-springai', 'Spring AI 对照', '/stage/04/query-springai'),

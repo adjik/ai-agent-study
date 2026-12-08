@@ -22,6 +22,8 @@ import Lc4jAgentView from '@/views/agent-core/Lc4jAgentView.vue'
 import PlanView from '@/views/agent-core/PlanView.vue'
 import GraphView from '@/views/agent-core/GraphView.vue'
 import GuardView from '@/views/agent-core/GuardView.vue'
+import RagEmbeddingView from '@/views/rag/EmbeddingView.vue'
+import RagSplitView from '@/views/rag/SplitView.vue'
 import type { Component } from 'vue'
 
 const viewMap: Record<DemoView, Component> = {
@@ -44,6 +46,8 @@ const viewMap: Record<DemoView, Component> = {
   agentPlan: PlanView,
   agentGraph: GraphView,
   agentGuard: GuardView,
+  ragEmbedding: RagEmbeddingView,
+  ragSplit: RagSplitView,
   placeholder: PlaceholderView,
 }
 

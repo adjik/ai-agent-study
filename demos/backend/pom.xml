@@ -46,6 +46,12 @@
             <artifactId>langchain4j-open-ai</artifactId>
             <version>1.12.1</version>
         </dependency>
+        <!-- 阶段 4：本地 ONNX 向量化（DeepSeek 无 embeddings 接口），beta 版本号跟随 langchain4j 1.12.1 -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings-bge-small-zh-v15-q</artifactId>
+            <version>1.12.1-beta21</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
