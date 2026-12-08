@@ -61,11 +61,11 @@ redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" -a "$REDIS_PASSWORD" --no-auth-warni
 
 **判定标准与两条路**。`RedisEmbeddingStore` 在内部是这样做的：入库用 **`JSON.SET`**，建索引用 **`FT.CREATE ... ON JSON`**，查询用 **`FT.SEARCH`**。所以它需要**两个模块**：RediSearch 和 RedisJSON。
 
-| 你的 Redis | 判定依据 | 本阶段走哪条路 |
-| --- | --- | --- |
-| 带 RediSearch + RedisJSON（Redis Stack / Redis 8 自建 / 云厂商开了模块） | `FT.CREATE` 与 `JSON.SET` 都不报 unknown command | **路线 A**：用 `RedisEmbeddingStore`，第 5 天换仓库 |
-| 只有 RedisJSON、没有 RediSearch | `JSON.SET` 可以，`FT.CREATE` 报 `unknown command` | **路线 B**：向量检索留在进程内，Redis 只当会话记忆仓库 |
-| 两个都没有（多数云托管社区版） | `FT.CREATE` 和 `JSON.SET` 都报 unknown command | **路线 B**（记忆仓库还要改 `StoreType.STRING`） |
+| 你的 Redis                                                               | 判定依据                                                | 本阶段走哪条路                                               |
+| ------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------ |
+| 带 RediSearch + RedisJSON（Redis Stack / Redis 8 自建 / 云厂商开了模块） | `FT.CREATE` 与 `JSON.SET` 都不报 unknown command    | **路线 A**：用 `RedisEmbeddingStore`，第 5 天换仓库  |
+| 只有 RedisJSON、没有 RediSearch                                          | `JSON.SET` 可以，`FT.CREATE` 报 `unknown command` | **路线 B**：向量检索留在进程内，Redis 只当会话记忆仓库 |
+| 两个都没有（多数云托管社区版）                                           | `FT.CREATE` 和 `JSON.SET` 都报 unknown command      | **路线 B**（记忆仓库还要改 `StoreType.STRING`）      |
 
 **路线 B 不是降级敷衍，它有明确的代价和明确的收益**：
 
@@ -143,11 +143,11 @@ public void run(ApplicationArguments args) {
 
 ### 3. 两框架分工：LangChain4j 主线，Spring AI 对照
 
-| 天     | 框架        | 干什么                                              |
-| ------ | ----------- | --------------------------------------------------- |
-| D2–D7  | LangChain4j | 主线：切块、入库、检索、Augmentor、元数据过滤       |
+| 天     | 框架        | 干什么                                                   |
+| ------ | ----------- | -------------------------------------------------------- |
+| D2–D7 | LangChain4j | 主线：切块、入库、检索、Augmentor、元数据过滤            |
 | D8     | Spring AI   | 对照：`VectorStore` + `RetrievalAugmentationAdvisor` |
-| D9 起  | LangChain4j | 评估、混合检索、Rerank、记忆                        |
+| D9 起  | LangChain4j | 评估、混合检索、Rerank、记忆                             |
 
 原因和阶段 2 一样：一条主线写透，另一条只用来对照，避免两边都半懂。LangChain4j 的 RAG 组件分得更细（`ContentRetriever` / `ContentAggregator` / `ContentInjector` 可以分别换），适合学机制；Spring AI 的 `VectorStore` + `RetrievalAugmentationAdvisor` 更省代码，适合看工程收敛后的样子。
 
@@ -155,9 +155,9 @@ public void run(ApplicationArguments args) {
 
 ## 14 天总表
 
-- [x] 第 1 天 `【不写代码】` 先看见「模型不知道你公司的事」
-- [ ] 第 2 天 `【写代码】` Embedding：把两句话变成两个向量
-- [ ] 第 3 天 `【写代码】` 切块：同一份文档切成什么样
+- [X] 第 1 天 `【不写代码】` 先看见「模型不知道你公司的事」
+- [X] 第 2 天 `【写代码】` Embedding：把两句话变成两个向量
+- [X] 第 3 天 `【写代码】` 切块：同一份文档切成什么样
 - [ ] 第 4 天 `【写代码】` 第一次检索：向量进库、top-k 出库
 - [ ] 第 5 天 `【写代码】` 换 Redis：索引、维度、元数据字段
 - [ ] 第 6 天 `【写代码】` 完整链路：检索结果拼进提示词（里程碑）
@@ -191,12 +191,12 @@ cd demos/frontend && npm run dev
 
 `demos/04-rag/data/` 放四份 Markdown，全部是虚构但格式完整的公司制度。**这四份已经建好，后面 13 天都用它们**，不要中途换成自己公司的真文档（换成真文档是阶段 6 的事）。
 
-| 文件                    | 内容                             | `dept` 元数据 | 大约字数 |
-| ----------------------- | -------------------------------- | ------------- | -------- |
-| `travel-expense.md`   | 差旅报销制度（含标准、发票、流程） | `all`       | 1200     |
-| `leave-policy.md`     | 请假与考勤制度                   | `all`       | 900      |
-| `ops-runbook.md`      | 生产故障应急手册（技术部内部）   | `tech`      | 1500     |
-| `contract-review.md`  | 合同审查要点（法务部内部）       | `legal`     | 1100     |
+| 文件                   | 内容                               | `dept` 元数据 | 大约字数 |
+| ---------------------- | ---------------------------------- | --------------- | -------- |
+| `travel-expense.md`  | 差旅报销制度（含标准、发票、流程） | `all`         | 1200     |
+| `leave-policy.md`    | 请假与考勤制度                     | `all`         | 900      |
+| `ops-runbook.md`     | 生产故障应急手册（技术部内部）     | `tech`        | 1500     |
+| `contract-review.md` | 合同审查要点（法务部内部）         | `legal`       | 1100     |
 
 **第 1 天先把这四份通读一遍**（内容已就绪，位于 `demos/04-rag/data/`），确认每份的结构。要求：
 
@@ -206,20 +206,20 @@ cd demos/frontend && npm run dev
 
 **评估集的 12 条问题**（第 10 天用，已建好 `demos/04-rag/eval/questions.jsonl`）：
 
-| #  | 问题                             | 期望命中文件       | 期望命中关键词 |
-| -- | -------------------------------- | ------------------ | -------------- |
-| 1  | 去上海出差住宿一晚最多报多少     | travel-expense.md  | `600`        |
-| 2  | 出差坐高铁能坐几等座             | travel-expense.md  | `二等座`     |
-| 3  | 出差回来几天内要交报销单         | travel-expense.md  | `15 个自然日` |
-| 4  | 年假有多少天，怎么算             | leave-policy.md    | `年假`       |
-| 5  | 请病假要交什么材料               | leave-policy.md    | `病假证明`   |
-| 6  | 连续旷工几天公司可以解除合同     | leave-policy.md    | `连续旷工 3 天` |
-| 7  | 生产库挂了第一步做什么           | ops-runbook.md     | `确认影响面` |
-| 8  | 数据库主从延迟告警怎么处理       | ops-runbook.md     | `主从延迟`   |
-| 9  | 线上回滚需要谁审批               | ops-runbook.md     | `值班负责人审批` |
-| 10 | 合同里的违约金上限一般写多少     | contract-review.md | `30%`        |
-| 11 | 对方要求独家条款怎么处理         | contract-review.md | `评估`       |
-| 12 | 合同盖章前要核对哪几项           | contract-review.md | `盖章前核对` |
+| #  | 问题                         | 期望命中文件       | 期望命中关键词     |
+| -- | ---------------------------- | ------------------ | ------------------ |
+| 1  | 去上海出差住宿一晚最多报多少 | travel-expense.md  | `600`            |
+| 2  | 出差坐高铁能坐几等座         | travel-expense.md  | `二等座`         |
+| 3  | 出差回来几天内要交报销单     | travel-expense.md  | `15 个自然日`    |
+| 4  | 年假有多少天，怎么算         | leave-policy.md    | `年假`           |
+| 5  | 请病假要交什么材料           | leave-policy.md    | `病假证明`       |
+| 6  | 连续旷工几天公司可以解除合同 | leave-policy.md    | `连续旷工 3 天`  |
+| 7  | 生产库挂了第一步做什么       | ops-runbook.md     | `确认影响面`     |
+| 8  | 数据库主从延迟告警怎么处理   | ops-runbook.md     | `主从延迟`       |
+| 9  | 线上回滚需要谁审批           | ops-runbook.md     | `值班负责人审批` |
+| 10 | 合同里的违约金上限一般写多少 | contract-review.md | `30%`            |
+| 11 | 对方要求独家条款怎么处理     | contract-review.md | `评估`           |
+| 12 | 合同盖章前要核对哪几项       | contract-review.md | `盖章前核对`     |
 
 ---
 
@@ -256,7 +256,6 @@ cd demos/frontend && npm run dev
 
    - **你会看到**：一个像是答案的数字（比如「一般 400-800 元」），`steps` 里没有任何查表记录。
    - **为什么**：`OrderStore` / `InventoryStore` 里没有「报销标准」这件事。模型没查任何东西，只能按训练语料里的通用说法编。这就是要 RAG 的原因——**事实不在参数里**。
-
 2. **怎么执行**：把 `travel-expense.md` 里「住宿标准」那一段手工复制进提示词，再问一次。
    **执行语句**：
 
@@ -268,8 +267,8 @@ cd demos/frontend && npm run dev
 
    - **你会看到**：回答里出现 600，并且不再自由发挥。
    - **为什么**：同一个模型，差别只在提示词里多了一段。**答案的来源从参数变成了上下文**。RAG 要自动化的就是「找到这段、放进去」——找到靠向量检索，放进去靠 Augmentor。
-
 3. **怎么执行**：在 `notes/rag.md` 的 §9 对照表里记下两次回答的第一句，标上「无检索 / 手贴参考」。
+
    - **你会看到**：表格第一行有数据了。
    - **为什么**：第 14 天要用这张表写结论。手贴参考那一行是后面所有自动检索的**质量上限**——自动检索再好，也不会超过「人工挑对的那一段」。
 
@@ -292,11 +291,11 @@ cd demos/frontend && npm run dev
 
 在 `com.example.demos.stage04.embedding`：
 
-| 类                            | 职责                                                                                    |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `EmbeddingConfig`           | 一个 `@Bean EmbeddingModel`，返回 `new BgeSmallZhV15QuantizedEmbeddingModel()`。全阶段只在这里 new 一次 |
-| `EmbeddingController`       | `POST /api/stage/04/embedding/similarity`，入参 `a`、`b`，返回两个向量维度、余弦相似度、前 8 维数值 |
-| `SimilarityResponse`        | `dimension`、`cosine`、`aHead`、`bHead`（各取前 8 维，证明它不是全 0）                |
+| 类                      | 职责                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `EmbeddingConfig`     | 一个 `@Bean EmbeddingModel`，返回 `new BgeSmallZhV15QuantizedEmbeddingModel()`。全阶段只在这里 new 一次 |
+| `EmbeddingController` | `POST /api/stage/04/embedding/similarity`，入参 `a`、`b`，返回两个向量维度、余弦相似度、前 8 维数值   |
+| `SimilarityResponse`  | `dimension`、`cosine`、`aHead`、`bHead`（各取前 8 维，证明它不是全 0）                              |
 
 余弦相似度自己写 6 行，不要引第三方数学库：
 
@@ -339,7 +338,6 @@ similarity(a, b):
 
    - **你会看到**：`dimension` 是 512，`cosine` 大概在 0.7~0.9 之间。两句话没有一个共同的词。
    - **为什么**：embedding 编码的是意思，不是字面。这正是它比 `LIKE '%报销%'` 强的地方——用户不会用文档里的原词提问。
-
 2. **怎么执行**：换一组**主题完全不同**的句子。
    **执行语句**：
 
@@ -351,8 +349,8 @@ similarity(a, b):
 
    - **你会看到**：`cosine` 掉到 0.2~0.4。
    - **为什么**：这就是第 4 天 top-k 排序的依据。把这两个数字写进 §9，它们是后面判断「分数多少算命中」的锚点。
-
 3. **怎么执行**：把同一句话原样传两次（`a` 和 `b` 一样）。
+
    - **你会看到**：`cosine` 等于 1.0。
    - **为什么**：确认实现没写错。1.0 是自相似的上界，0.7~0.9 是「同义」的常见区间，0.3 以下基本无关。三个锚点记进笔记。
 
@@ -375,11 +373,11 @@ similarity(a, b):
 
 在 `com.example.demos.stage04.split`：
 
-| 类                     | 职责                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| `SplitController`    | `POST /api/stage/04/split`，入参 `file`（夹具文件名）、`chunkSize`、`overlap`、`strategy` |
-| `SplitResponse`      | `totalChunks`、每块的 `index` / `chars` / `head`（前 40 字）/ `tail`（后 20 字）         |
-| 切块策略             | `recursive` 用 `DocumentSplitters.recursive(chunkSize, overlap)`；`paragraph` 用 `DocumentByParagraphSplitter(chunkSize, overlap)` |
+| 类                  | 职责                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SplitController` | `POST /api/stage/04/split`，入参 `file`（夹具文件名）、`chunkSize`、`overlap`、`strategy`                                        |
+| `SplitResponse`   | `totalChunks`、每块的 `index` / `chars` / `head`（前 40 字）/ `tail`（后 20 字）                                                 |
+| 切块策略            | `recursive` 用 `DocumentSplitters.recursive(chunkSize, overlap)`；`paragraph` 用 `DocumentByParagraphSplitter(chunkSize, overlap)` |
 
 读取用 `FileSystemDocumentLoader.loadDocument(Path.of("demos/04-rag/data", file))`。**路径从工作目录算**，所以启动后端必须在 `demos/backend` 下（`mvn spring-boot:run` 本来就在那）。
 
@@ -415,12 +413,12 @@ split(file, chunkSize, overlap, strategy):
 
    - **你会看到**：`totalChunks` 在 5~9 之间（1200 字、每块 300 字）。
    - **为什么**：块数是「检索粒度」。块多则命中更精确但提示词更长；块少则相反。这个数字第 13 天要拿来算钱。
-
 2. **怎么执行**：把 `chunkSize` 改成 `100`，`overlap` 改成 `0`，再打一次。
+
    - **你会看到**：块数涨到 15 以上，很多 `tail` 是半句话（「……实报实」这种）。
    - **为什么**：切太小会把一句规则劈成两半。问题是「住宿一晚最多报多少」，答案在「不超过 600 元」这半句里，如果切在「600」前面，检索到的那块就没有数字。
-
 3. **怎么执行**：把 `chunkSize` 改回 `300`，`overlap` 改成 `60`，再用 `strategy=paragraph` 打一次。
+
    - **你会看到**：块数变少，`chars` 差异变大（有的 80 字，有的 280 字）。
    - **为什么**：按段落切尊重文档作者的意图——一个 `##` 小节讲一件事。缺点是长度不可控。**第 4 天两种都试，看哪种检索更准**，不要凭感觉选。三种参数组合的结果填进 §9。
 
@@ -443,12 +441,12 @@ split(file, chunkSize, overlap, strategy):
 
 在 `com.example.demos.stage04.retrieve`：
 
-| 类                          | 职责                                                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `InMemoryRagStore`        | 用 `new InMemoryEmbeddingStore<TextSegment>()` 建库。今天先用内存，明天换 Redis                     |
-| `IngestService`           | 读四份文档 → 切块 → 每块 `embeddingModel.embed(segment)` → `store.add(embedding, segment)`。启动时跑一次 |
-| `RetrieveController`      | `POST /api/stage/04/retrieve`，入参 `question`、`topK`、`minScore`                        |
-| `RetrieveResponse`        | 每条：`rank`、`score`、`file`、`dept`、`chars`、`text`（块的原文）                                |
+| 类                     | 职责                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `InMemoryRagStore`   | 用 `new InMemoryEmbeddingStore<TextSegment>()` 建库。今天先用内存，明天换 Redis                               |
+| `IngestService`      | 读四份文档 → 切块 → 每块 `embeddingModel.embed(segment)` → `store.add(embedding, segment)`。启动时跑一次 |
+| `RetrieveController` | `POST /api/stage/04/retrieve`，入参 `question`、`topK`、`minScore`                                      |
+| `RetrieveResponse`   | 每条：`rank`、`score`、`file`、`dept`、`chars`、`text`（块的原文）                                  |
 
 检索用核心 API，不用 ContentRetriever（那是第 6 天的事，今天要让索引和分数都露出来）：
 
@@ -495,15 +493,14 @@ retrieve(question, topK, minScore):
 
    - **你会看到**：`rank=1` 的块里出现「不超过 600 元」，`file` 是 `travel-expense.md`，`score` 在 0.6 以上。
    - **为什么**：问题和块的语义对上了。**这一条通了，RAG 的检索部分就成立**。第 6 天只是把这块拼进提示词。
-
 2. **怎么执行**：把 `topK` 改成 `1`，再打一次。
+
    - **你会看到**：只剩一条，通常还是那条对的。
    - **为什么**：topK=1 省 token，但没有容错——一旦第一名是错的，答案就必错。第 13 天会算 topK 与成本的关系。
-
 3. **怎么执行**：把 `minScore` 改成 `0.8`，再打一次。
+
    - **你会看到**：可能一条都不返回（空数组）。
    - **为什么**：`minScore` 是**硬门槛**，低于它的块直接丢掉。设太高会出现「明明库里有，却检索不到」。它适合用来挡完全无关的块，不适合用来做精确筛选。把 topK 与 minScore 的四种组合记进 §9。
-
 4. **怎么执行**：问一个库里绝对没有的问题。
    **执行语句**：
 
@@ -547,13 +544,13 @@ retrieve(question, topK, minScore):
 
 在 `com.example.demos.stage04.store`：
 
-| 类                     | 职责                                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `RedisConnectionConfig` | 第 2.1 节那个类：`@Bean(destroyMethod="close") UnifiedJedis`，host/port/password 全从环境变量来 |
-| `RedisStoreConfig`   | **路线 A**：`@Bean EmbeddingStore<TextSegment>`，用注入的 `UnifiedJedis` 建 `RedisEmbeddingStore` |
-| `VectorStoreFactory` | **路线 B**：`@Bean EmbeddingStore<TextSegment>`，返回 `InMemoryEmbeddingStore`，启动时 `fromFile`，入库后 `serializeToFile` |
-| `IngestService`      | **改成注入 `EmbeddingStore`，不 new 内存库**。加一个 `POST /api/stage/04/ingest` 手动触发重建         |
-| `RetrieveController` | 不变                                                                                                        |
+| 类                        | 职责                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `RedisConnectionConfig` | 第 2.1 节那个类：`@Bean(destroyMethod="close") UnifiedJedis`，host/port/password 全从环境变量来                                         |
+| `RedisStoreConfig`      | **路线 A**：`@Bean EmbeddingStore<TextSegment>`，用注入的 `UnifiedJedis` 建 `RedisEmbeddingStore`                             |
+| `VectorStoreFactory`    | **路线 B**：`@Bean EmbeddingStore<TextSegment>`，返回 `InMemoryEmbeddingStore`，启动时 `fromFile`，入库后 `serializeToFile` |
+| `IngestService`         | **改成注入 `EmbeddingStore`，不 new 内存库**。加一个 `POST /api/stage/04/ingest` 手动触发重建                                   |
+| `RetrieveController`    | 不变                                                                                                                                      |
 
 **路线 A 的 store 装配**（元数据字段必须提前声明，否则第 7 天过滤不了）：
 
@@ -628,7 +625,6 @@ retrieve(question, topK, minScore):
      - ③ 报 `unknown command 'FT.CREATE'` → **路线 B**，`STAGE04_VECTOR_MODE=B`，跳到第 5 步
      - ② 报 unknown command 但 ③ 成功 → 少见，`RedisEmbeddingStore` 仍不能用（它写库靠 JSON.SET），走**路线 B**
    - **为什么**：`RedisEmbeddingStore` 同时依赖 JSON 和 Search。只验证一个会漏——只查 `MODULE LIST` 还可能被 ACL 挡住，直接用真实命令试探才是准的。探测用的 key 前缀是 `stage04:probe`，和正式数据（`rag:`）分开，删干净不留垃圾。
-
 2. **怎么执行**（路线 A）：把 `RedisStoreConfig` 的 `EmbeddingStore` Bean 建出来，注入第 2.1 节的 `UnifiedJedis`，然后清掉残留索引并重建。
    **执行语句**：
 
@@ -639,7 +635,6 @@ retrieve(question, topK, minScore):
 
    - **你会看到**：第一条可能报 `unknown index name`（第一次跑就是这样，正常）；第二条为空。
    - **为什么**：**改了切块参数或 embedding 模型后，必须整库重建**。索引里存的是旧维度的旧向量，混着新的会算错。这个动作第 9 天会专门复盘。
-
 3. **怎么执行**（路线 A）：重启后端（自动入库），再打一次第 4 天那句检索，然后去 Redis 里看真实存了什么。
    **执行语句**：
 
@@ -653,7 +648,6 @@ retrieve(question, topK, minScore):
 
    - **你会看到**：检索结果和第 4 天**一模一样**；`FT.INFO` 里有 `vector` 字段、`DIM 512`、`num_docs`；`rag:*` 的 key 数量等于块数。
    - **为什么**：业务结果没变，仓库变了——这就是「策略与仓库分层」的证据。`rag:*` 的 key 数就是你要的钱：每个块一条，第 13 天按它算存储。
-
 4. **怎么执行**（路线 A）：临时改错密码，重启后端，看启动时的连通性检查拦住了什么。
    **执行语句**：
 
@@ -663,7 +657,6 @@ retrieve(question, topK, minScore):
 
    - **你会看到**：启动直接失败，异常信息里把 host、port 和原始错误都打出来了。
    - **为什么**：**内网 Redis 最常见的故障是「能连上端口但密码错 / 没权限」**。启动时一次性说清楚，比跑到检索才 500 好定位。改回正确密码重启恢复。
-
 5. **怎么执行**（路线 B，若第 1 步判定不支持）：把向量库留在进程内，只把记忆仓库交给 Redis。要改两处。
    **执行语句**：
 
@@ -698,8 +691,8 @@ retrieve(question, topK, minScore):
 
    - **你会看到**：检索结果和第 4 天一模一样；`redis-cli --scan --pattern '*chat*'` 能看到会话 key，但 `rag:*` 一个都没有（向量在本地文件里）。
    - **为什么**：路线 B 拿掉的是「服务端索引」，不是 RAG 本身。`EmbeddingStore` 这个接口没变，第 6–14 天的 retriever、评估、混合检索全部照旧。**`StoreType.STRING` 是关键**——默认的 `JSON` 需要 RedisJSON，你的 Redis 可能没有。
-
 6. **怎么执行**（两条路都要）：重启后端（模拟进程重启），再打一次检索，确认向量没丢。
+
    - **你会看到**：路线 A 从 Redis 读，结果不变；路线 B 从 `index.json` 读，结果也不变。
    - **为什么**：这是两条路的**共同验收**——「重启后检索还在」才说明仓库选对了。把结果记进 §9 的「故障表现」栏，同时写明你走的是 A 还是 B。
 
@@ -722,12 +715,12 @@ retrieve(question, topK, minScore):
 
 在 `com.example.demos.stage04.rag`：
 
-| 类                          | 职责                                                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `RagAssistant`            | `interface`，一个方法 `String answer(String question)`。由 `AiServices` 生成实现                    |
-| `RagConfig`               | 装配 `ContentRetriever` → `DefaultRetrievalAugmentor` → `AiServices.builder(RagAssistant.class).retrievalAugmentor(...)` |
-| `RagController`           | `POST /api/stage/04/query`，入参 `question`、`topK`，返回 `answer` + `sources`（每次检索到的块）    |
-| `RagQueryResponse`        | `answer`、`sources`（`file` / `chunk` / `score` / `text`）、`promptChars`（拼完的提示词长度）    |
+| 类                   | 职责                                                                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `RagAssistant`     | `interface`，一个方法 `String answer(String question)`。由 `AiServices` 生成实现                                           |
+| `RagConfig`        | 装配 `ContentRetriever` → `DefaultRetrievalAugmentor` → `AiServices.builder(RagAssistant.class).retrievalAugmentor(...)` |
+| `RagController`    | `POST /api/stage/04/query`，入参 `question`、`topK`，返回 `answer` + `sources`（每次检索到的块）                       |
+| `RagQueryResponse` | `answer`、`sources`（`file` / `chunk` / `score` / `text`）、`promptChars`（拼完的提示词长度）                      |
 
 装配骨架：
 
@@ -780,7 +773,6 @@ query(question, topK):
 
    - **你会看到**：`answer` 里是 600，末尾带出处；`sources` 有 1~3 条，第一条是 `travel-expense.md`；`promptChars` 在 800~1200。
    - **为什么**：`answer` 里的数字来自 `sources` 里那条块的原文，不是模型编的。**核对方法：把 `sources[0].text` 和 `answer` 里的数字对一遍**。这是本阶段每天的验收动作。
-
 2. **怎么执行**：问一个库里没有的问题，验证兜底规则。
    **执行语句**：
 
@@ -792,12 +784,12 @@ query(question, topK):
 
    - **你会看到**：`answer` 说「查不到」或「参考资料中没有相关信息」，`sources` 里那几条是无关的块。
    - **为什么**：检索层永远会返回 k 条（第 4 天验证过）。挡住这一层的是**提示词规则 + minScore**。如果 `answer` 编了地点，说明规则没生效——检查是不是 `@SystemMessage` 被后面的话冲掉了。
-
 3. **怎么执行**：把 `minScore` 调到 `0.75`，再问第 2 步那个问题。
+
    - **你会看到**：`sources` 变成空，`answer` 更干脆地说查不到。
    - **为什么**：两层兜底同时生效。但代价是：第 1 步那个真问题可能也被挡掉（分数在 0.6~0.7）。**minScore 是在「不漏」和「不乱」之间取平衡**，第 10 天用评估集把这条线量出来。
-
 4. **怎么执行**：把所有 `sources[].text` 和 `answer` 抄进 `notes/rag.md` §9 的「完整链路」行。
+
    - **你会看到**：表里有了「问句 / 命中文件 / 答案是否与原文一致 / promptChars」四列。
    - **为什么**：第 10 天的评估集就是把这四列扩成 12 行。
 
@@ -818,11 +810,11 @@ query(question, topK):
 
 **要写的代码**
 
-| 类                       | 职责                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| `RagQueryRequest`      | 加一个字段 `dept`（调用方身份，取值 `all` / `tech` / `legal`）                          |
-| `RagConfig`            | `EmbeddingStoreContentRetriever` 改用 `.dynamicFilter(query -> filterFor(dept))`          |
-| `RagController`        | 把请求里的 `dept` 通过 `@V`（LangChain4j 的变量）传进查询，`dynamicFilter` 才能读到      |
+| 类                  | 职责                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `RagQueryRequest` | 加一个字段 `dept`（调用方身份，取值 `all` / `tech` / `legal`）                    |
+| `RagConfig`       | `EmbeddingStoreContentRetriever` 改用 `.dynamicFilter(query -> filterFor(dept))`      |
+| `RagController`   | 把请求里的 `dept` 通过 `@V`（LangChain4j 的变量）传进查询，`dynamicFilter` 才能读到 |
 
 **过滤器要自己拼**：LangChain4j 没有叫 `MetadataFilter` 的类，入口是 `MetadataFilterBuilder.metadataKey("dept").isIn("all", "tech")`，返回 `dev.langchain4j.store.embedding.filter.Filter`。`EmbeddingStoreContentRetriever` 的 builder 上叫 `dynamicFilter(Function<Query, Filter>)`（还有 `filter(Filter)` 是固定条件）。
 
@@ -875,7 +867,6 @@ query(question, dept):
 
    - **你会看到**：`sources` 里**没有** `ops-runbook.md`，`answer` 说查不到。
    - **为什么**：过滤在检索前执行，`ops-runbook.md` 的块根本没进候选。这和「检索完再筛」有本质区别——后者会把 3 个名额浪费在看不到的块上。
-
 2. **怎么执行**：同一个问题，换技术部身份。
    **执行语句**：
 
@@ -887,12 +878,12 @@ query(question, dept):
 
    - **你会看到**：`sources[0].file` 是 `ops-runbook.md`，`answer` 能答出审批人。
    - **为什么**：同一个问题、同一个库，**只因为身份不同，结果不同**。这就是行级权限在 RAG 里的样子。
-
 3. **怎么执行**：用 `dept=tech` 问一个差旅问题。
+
    - **你会看到**：照样能答出来，`sources` 里有 `travel-expense.md`。
    - **为什么**：`isIn("all","tech")` 里带了 `all`，公共文档对所有人可见。**别把过滤写成 `isEqualTo("tech")`**，那样技术部就看不到公共制度了。这一条记进 §9 的「权限」栏。
-
 4. **怎么执行**：用 `dept=tech` 问法务的违约金问题。
+
    - **你会看到**：查不到，`sources` 里没有 `contract-review.md`。
    - **为什么**：部门之间横向隔离。企业 RAG 的权限往往是「本部门 + 公共」，不是「所有内部部门」。
 
@@ -956,16 +947,15 @@ vectorStore.save(new File("demos/04-rag/vector-data/springai-store.json"));  // 
 >    spring.data.redis.database=${REDIS_DB:0}
 >    spring.data.redis.timeout=5s
 >    ```
->
 > 3. **路线 B 时不要加 `spring-ai-starter-vector-store-redis`**。`RedisVectorStore` 同样依赖 RediSearch + RedisJSON，加了也起不来。用上面那段 `SimpleVectorStore`，把比较的重点放在「advisor 装配方式」而不是「存储实现」。
 
 在 `com.example.demos.stage04.springai`：
 
-| 类                            | 职责                                                                                          |
-| ----------------------------- | --------------------------------------------------------------------------------------------- |
-| `SpringAiRagConfig`         | `@Bean VectorStore`。如果自动配置不生效，手写 `RedisVectorStore.builder(jedisConnectionFactory).indexName("rag-sai-idx").initializeSchema(true).build()` |
-| `SpringAiRagService`        | 注入 `ChatClient`（已有）+ advisor，`POST /api/stage/04/query-springai`                   |
-| `RetrievalAugmentationAdvisor` | `builder().documentRetriever(VectorStoreDocumentRetriever.builder().vectorStore(store).similarityThreshold(0.5).topK(3).build()).build()` |
+| 类                               | 职责                                                                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SpringAiRagConfig`            | `@Bean VectorStore`。如果自动配置不生效，手写 `RedisVectorStore.builder(jedisConnectionFactory).indexName("rag-sai-idx").initializeSchema(true).build()` |
+| `SpringAiRagService`           | 注入 `ChatClient`（已有）+ advisor，`POST /api/stage/04/query-springai`                                                                                  |
+| `RetrievalAugmentationAdvisor` | `builder().documentRetriever(VectorStoreDocumentRetriever.builder().vectorStore(store).similarityThreshold(0.5).topK(3).build()).build()`                  |
 
 装配：
 
@@ -1015,12 +1005,12 @@ String answer = chatClient.prompt()
 
    - **你会看到**：`answer` 里有 600，`source` 是 `springai`。
    - **为什么**：两套框架都能完成「检索 → 拼提示词 → 生成」。差别在装配方式和可替换点，不在能力。
-
 2. **怎么执行**：用同一个问题打 Day 6 的 LangChain4j 接口，把两边答案并排记进 §9。
+
    - **你会看到**：答案基本一致，`promptChars` 差异明显（两边的模板不同）。
    - **为什么**：模板不同，塞进提示词的字数就不同，钱也不同。第 13 天算成本时要用这个差异。
-
 3. **怎么执行**：只改 `similarityThreshold`，从 `0.5` 调到 `0.85`，再问一次。
+
    - **你会看到**：检索不到任何资料，`answer` 说查不到。
    - **为什么**：两边都有「分数门槛」，但**分数不可跨框架比较**——LangChain4j 的 0.6 和 Spring AI 的 0.6 不是一回事（余弦 vs 其他度量、归一化方式不同）。所以第 10 天的评估脚本**只对一条链路建基线**，不要混着比。
 
@@ -1034,10 +1024,10 @@ String answer = chatClient.prompt()
 
 **两条路的现象不一样，都要知道**：
 
-| | 路线 A（Redis 索引） | 路线 B（本地文件） |
-| --- | --- | --- |
+|          | 路线 A（Redis 索引）                             | 路线 B（本地文件）                                                          |
+| -------- | ------------------------------------------------ | --------------------------------------------------------------------------- |
 | 换维度后 | Redis 报 `Vector dimension mismatch`（硬报错） | `InMemoryEmbeddingStore` **不检查维度**，返回一堆低分块（静默错误） |
-| 风险 | 一眼看出 | **更危险**：不报错，答案全错 |
+| 风险     | 一眼看出                                         | **更危险**：不报错，答案全错                                          |
 
 所以 `rag:meta` 那道一致性检查在两条路上都必须做——它是路线 B 唯一能挡住静默错误的手段。
 
@@ -1050,11 +1040,11 @@ String answer = chatClient.prompt()
 
 **要写的代码**
 
-| 类                     | 职责                                                                                            |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `EmbeddingConfig`    | 加一个 `@Bean("embeddingModelV2")`，换成另一个维度的模型（见下），**默认不启用**            |
+| 类                     | 职责                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| `EmbeddingConfig`    | 加一个 `@Bean("embeddingModelV2")`，换成另一个维度的模型（见下），**默认不启用**                  |
 | `IngestService`      | 记录入库时用的模型名 + 维度，存进 Redis 的一个 key `rag:meta`（`{"model":"bge-small-zh","dim":512}`） |
-| `RetrieveController` | 检索前读 `rag:meta`，和当前配置的模型比对，不一致时**直接返回 409 并说明要重建**，不要静默检索 |
+| `RetrieveController` | 检索前读 `rag:meta`，和当前配置的模型比对，不一致时**直接返回 409 并说明要重建**，不要静默检索    |
 
 **用什么当「另一个模型」**：本机只有一个 ONNX 模型，不要再下一份。用一个**维度不同**的假 embedding 就够暴露问题——它会把问题向量算成 256 维，而索引里是 512 维：
 
@@ -1103,7 +1093,6 @@ retrieve(question):
 
    - **你会看到**：`score` 0.6+，`rag:meta` 里是 `{"model":"bge-small-zh","dim":512}`。
    - **为什么**：先把「正常长什么样」记下来，待会对比。
-
 2. **怎么执行**：把 `RetrieveController` 里注入的 `EmbeddingModel` 改成 `@Qualifier("embeddingModelV2")`，重启，再打同一句。
    **执行语句**：
 
@@ -1117,7 +1106,6 @@ retrieve(question):
      - Redis 直接报维度不匹配（`Vector dimension mismatch`）→ 检索整个报错
      - 或者返回一堆 `score` 接近 0 的无关块 → 更危险，因为它**不报错**，只是答案全错
    - **为什么**：新向量和旧向量不在同一个空间。0.3 分的「最像」只是数学上最近，语义上毫无关系。**静默错误比报错难查**，所以第 3 步要加一致性检查。
-
 3. **怎么执行**：把注入改回正确的模型，同时把 `rag:meta` 手动改成一个错的维度，验证一致性检查。
    **执行语句**：
 
@@ -1128,7 +1116,6 @@ retrieve(question):
 
    - **你会看到**：HTTP 409，`error` 是 `EMBEDDING_MISMATCH`，提示去重建。
    - **为什么**：把「静默错误」变成「显式拒绝」。这和你在接口层做「版本号不匹配就 409」是同一个思路。
-
 4. **怎么执行**：按提示重建，再检索一次恢复正常。
    **执行语句**：
 
@@ -1164,12 +1151,12 @@ retrieve(question):
 
 在 `com.example.demos.stage04.eval`：
 
-| 类                   | 职责                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| `EvalQuestion`     | `id`、`question`、`expectedFile`、`expectedKeyword`                                          |
-| `EvalRunner`       | 读 `demos/04-rag/eval/questions.jsonl`，逐条跑检索，算指标                                        |
-| `EvalController`   | `POST /api/stage/04/eval`，入参 `topK`、`strategy`，返回逐条明细 + 汇总                  |
-| `EvalReport`       | `recallAtK`、`precisionAtK`、`mrr`、`failures`（哪几条没命中）                            |
+| 类                 | 职责                                                                          |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `EvalQuestion`   | `id`、`question`、`expectedFile`、`expectedKeyword`                   |
+| `EvalRunner`     | 读 `demos/04-rag/eval/questions.jsonl`，逐条跑检索，算指标                  |
+| `EvalController` | `POST /api/stage/04/eval`，入参 `topK`、`strategy`，返回逐条明细 + 汇总 |
+| `EvalReport`     | `recallAtK`、`precisionAtK`、`mrr`、`failures`（哪几条没命中）        |
 
 判定规则（写死在代码里，12 条都按这一条判）：
 
@@ -1224,7 +1211,6 @@ eval(topK):
 
    - **你会看到**：`recallAtK` 大概在 0.7~0.9，`mrr` 在 0.6~0.85，`failures` 里两三条。
    - **为什么**：`recall` 不到 1 是正常的——本地小模型 + 简单切块，能到 0.8 已经够学后面的东西。**这就是基线**，第 11 天要和它比。
-
 2. **怎么执行**：把 `topK` 改成 `1` 和 `5`，各跑一次，把三个数字记进 §9。
    **执行语句**：
 
@@ -1235,12 +1221,12 @@ eval(topK):
 
    - **你会看到**：topK=1 时 `recall` 掉到 0.5~0.7；topK=5 时 `recall` 上升但 `precision` 下降。
    - **为什么**：**recall 和 precision 是此消彼长的**。k 越大越不容易漏，但塞进提示词的噪音也越多。第 13 天用这个曲线和成本一起定 k。
-
 3. **怎么执行**：看 `failures` 里具体哪几条没命中，打开对应文档找原因。
+
    - **你会看到**：通常是两类——问题里的词和文档里的词完全对不上（纯语义问题，小模型弱），或者答案被切在两块之间（切块问题）。
    - **为什么**：**失败样例比总分有用**。把每条失败的原因写进 §9（「切块问题」还是「语义问题」），第 11 天的改进就按原因来，而不是盲目加 Rerank。
-
 4. **怎么执行**：把 `strategy` 改成 `paragraph`（如果 Day 3 实现了），再跑一次。
+
    - **你会看到**：`recall` 可能略高或略低，但 `precision` 通常更差（块长短不一）。
    - **为什么**：指标能分辨出「哪种切法更好」，这是第 3 天凭肉眼看块长看不出来的。**结论写进 §9，别凭印象**。
 
@@ -1263,12 +1249,12 @@ eval(topK):
 
 在 `com.example.demos.stage04.hybrid`：
 
-| 类                        | 职责                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| `Bm25Index`             | 内存倒排。入库时对每个块分词（中文按 2-gram 切，避免引分词器），算 TF-IDF / BM25 分数    |
-| `HybridRetriever`       | 向量 top-k + BM25 top-k 两路各取，用 **RRF** 融合：`score = Σ 1/(60 + rank)`       |
-| `LlmReranker`           | 把融合后的 10 条候选一起发给 DeepSeek，让它按「能否回答这个问题」打 0-10 分，取前 3 |
-| `EvalController`        | `strategy` 增加 `hybrid` 和 `hybrid+rerank` 两个取值                                   |
+| 类                  | 职责                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `Bm25Index`       | 内存倒排。入库时对每个块分词（中文按 2-gram 切，避免引分词器），算 TF-IDF / BM25 分数 |
+| `HybridRetriever` | 向量 top-k + BM25 top-k 两路各取，用 **RRF** 融合：`score = Σ 1/(60 + rank)` |
+| `LlmReranker`     | 把融合后的 10 条候选一起发给 DeepSeek，让它按「能否回答这个问题」打 0-10 分，取前 3   |
+| `EvalController`  | `strategy` 增加 `hybrid` 和 `hybrid+rerank` 两个取值                            |
 
 不用引第三方 BM25 库，**自己写够用**：中文按 2-gram 切，IDF 用 `log(N / df)`，BM25 的 `k1=1.2`、`b=0.75`。约 60 行。
 
@@ -1313,7 +1299,6 @@ hybridPlusRerank(question):
 
    - **你会看到**：`recall` 比 `recursive` 基线高，`failures` 少一两条。
    - **为什么**：向量漏掉的精确词问题被 BM25 补上了。**如果 recall 没涨，说明失败原因不是关键词，回去看第 10 天 step 3 的分类**——别硬加组件。
-
 2. **怎么执行**：再加 Rerank。
    **执行语句**：
 
@@ -1325,7 +1310,6 @@ hybridPlusRerank(question):
 
    - **你会看到**：`precision` 明显提升，`mrr` 上升（第一条更常是对的），`recall` 基本不变或略降。
    - **为什么**：Rerank 只是**重排候选**，不会把没进候选的块捞回来。所以它提升的是「排序质量」而不是「覆盖率」——**recall 靠召回，precision/MRR 靠重排**，两个问题两种药。
-
 3. **怎么执行**：只对一条具体问题，把两种策略的结果并排看。
    **执行语句**：
 
@@ -1335,8 +1319,8 @@ hybridPlusRerank(question):
 
    - **你会看到**：`ops-runbook.md` 相关块排到前面。
    - **为什么**：这个问题里有「回滚」「审批」两个明确的词，BM25 命中率高。**混合检索的收益集中在「有明确术语」的问题上**，纯口语化的「挂了我该干啥」收益小。
-
 4. **怎么执行**：把三组指标（基线 / hybrid / hybrid+rerank）整理成 §9 的对照表。
+
    - **你会看到**：一张有 3 行 3 列的指标表。
    - **为什么**：第 14 天的结论第 1 条要用这张表。**没有这张表，「加了 Rerank」不能算完成**。
 
@@ -1359,12 +1343,12 @@ hybridPlusRerank(question):
 
 在 `com.example.demos.stage04.memory`：
 
-| 类                          | 职责                                                                                                |
-| --------------------------- | --------------------------------------------------------------------------------------------------- |
-| `RedisMemoryConfig`       | 用第 2.1 节的 host/port/password 建 `RedisChatMemoryStore`，**没 RedisJSON 时必须 `storeType(StoreType.STRING)`**；外面套 `MessageWindowChatMemory.builder().maxMessages(10).id(...)` |
-| `LongTermMemory`          | `save(conversationId, userText, answerText)`：把一轮问答拼成一段，embed 之后存进**同一个** `EmbeddingStore`，`dept` 设为 `memory` |
-| `MemoryRagService`        | 每轮：① 用短期窗口拼历史 ② 用问题在 `dept=memory` 里检索历史 ③ 两者都进提示词 ④ 回答后 `save()` |
-| `MemoryController`        | `POST /api/stage/04/memory`，入参 `conversationId`、`question`；`GET /api/stage/04/memory/{id}` 看 Redis 里存了什么 |
+| 类                    | 职责                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RedisMemoryConfig` | 用第 2.1 节的 host/port/password 建 `RedisChatMemoryStore`，**没 RedisJSON 时必须 `storeType(StoreType.STRING)`**；外面套 `MessageWindowChatMemory.builder().maxMessages(10).id(...)` |
+| `LongTermMemory`    | `save(conversationId, userText, answerText)`：把一轮问答拼成一段，embed 之后存进**同一个** `EmbeddingStore`，`dept` 设为 `memory`                                                   |
+| `MemoryRagService`  | 每轮：① 用短期窗口拼历史 ② 用问题在 `dept=memory` 里检索历史 ③ 两者都进提示词 ④ 回答后 `save()`                                                                                           |
+| `MemoryController`  | `POST /api/stage/04/memory`，入参 `conversationId`、`question`；`GET /api/stage/04/memory/{id}` 看 Redis 里存了什么                                                                       |
 
 记忆仓库的装配（`host/port/password` 从 `@Value` 或 `RedisConnectionConfig` 拿，**不要写死 localhost**）：
 
@@ -1412,7 +1396,6 @@ chat(conversationId, question):
 
    - **你会看到**：正常回答；`windowSize` 是 0（还没写回时的口径）或 1。
    - **为什么**：这一句本身没什么特别，但 `longTerm.save` 把它 embed 进了库。
-
 2. **怎么执行**：重启后端（模拟进程重启），再用**同一个** `conversationId` 问一个不点名的问题。
    **执行语句**：
 
@@ -1425,11 +1408,10 @@ chat(conversationId, question):
 
    - **你会看到**：`windowSize` 不是 0（窗口从 Redis 读回来了），`recalledCount` 至少 1，回答能说出「差旅」。
    - **为什么**：两件事同时验证了——窗口换了仓库所以活着；长期记忆按语义捞回了上一轮，**即使它已经被窗口裁掉**。
-
 3. **怎么执行**：换一个新的 `conversationId`（`c2`）问同一句话。
+
    - **你会看到**：`windowSize` 是 0，`recalledCount` 仍然是 1（长期记忆**跨会话**可见）。
    - **为什么**：这正是两层记忆的差别。窗口按会话隔离，向量记忆是全局的（按 `dept` / 人过滤是下一步的事）。**如果你不希望跨会话可见，就要在记忆块上带 `conversationId` 元数据并过滤**——这是设计选择，不是 bug。
-
 4. **怎么执行**：看 Redis 里到底存了什么。
    **执行语句**：
 
@@ -1489,12 +1471,12 @@ chat(conversationId, question):
 
    - **你会看到**：`promptChars` 随 topK 近似线性增长（每多一条块多约 300 字）。
    - **为什么**：**钱是按块数线性涨的**。topK 从 3 到 5，成本涨 60% 左右，但 recall 只涨几个点（第 10 天有数）——这笔买卖划不划算，要拿指标换。
-
 2. **怎么执行**：把 `IngestService` 的 `chunkSize` 从 300 改成 600，重建索引，再用 `topK=3` 打同一句。
+
    - **你会看到**：`promptChars` 翻倍，但 `sources` 还是 3 条，答案未必更好。
    - **为什么**：**块大 = 每次塞进提示词的内容多 = 贵**。而且大块会把无关内容一起带进来，反而稀释 prompt。切块大小是个成本旋钮，不只是效果旋钮。
-
 3. **怎么执行**：按上面的表算完，写一句结论：以当前 recall 曲线，你选 topK 几、chunkSize 多少，理由是什么。
+
    - **你会看到**：一句话结论 + 一张填满的表。
    - **为什么**：这是第 14 天收口的第 2 条。**「我选 topK=3，因为 recall 相对 topK=1 提升最多，而成本只涨 x 倍」** 这种句子，面试和生产评审都能用。
 
@@ -1548,11 +1530,10 @@ chat(conversationId, question):
 
 ## 本阶段不要做的事
 
-| 别做                                   | 为什么                                                    | 留到   |
-| -------------------------------------- | --------------------------------------------------------- | ------ |
-| 接真实公司文档                         | 夹具已经能暴露全部问题；真实文档要处理格式、权限、更新    | 阶段 6 |
-| 上 Milvus / Elasticsearch              | 单个内网 Redis（或本地索引文件）足够学机制，分布式向量库是运维问题不是 RAG 问题 | 阶段 6 |
-| 微调 embedding 模型                    | 需要训练数据和 GPU，收益远小于改切块与混合检索            | 不安排 |
-| 做多轮 query 改写（HyDE / Multi-Query） | LangChain4j 有现成组件，但第 10 天的指标已说明瓶颈在切块  | 阶段 5 |
-| 用 Docker 起整套环境                   | Redis 已在内网可直接用，不必再起一套                      | 阶段 6 |
-
+| 别做                                    | 为什么                                                                          | 留到   |
+| --------------------------------------- | ------------------------------------------------------------------------------- | ------ |
+| 接真实公司文档                          | 夹具已经能暴露全部问题；真实文档要处理格式、权限、更新                          | 阶段 6 |
+| 上 Milvus / Elasticsearch               | 单个内网 Redis（或本地索引文件）足够学机制，分布式向量库是运维问题不是 RAG 问题 | 阶段 6 |
+| 微调 embedding 模型                     | 需要训练数据和 GPU，收益远小于改切块与混合检索                                  | 不安排 |
+| 做多轮 query 改写（HyDE / Multi-Query） | LangChain4j 有现成组件，但第 10 天的指标已说明瓶颈在切块                        | 阶段 5 |
+| 用 Docker 起整套环境                    | Redis 已在内网可直接用，不必再起一套                                            | 阶段 6 |
