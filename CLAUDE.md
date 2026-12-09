@@ -41,6 +41,11 @@ ai-agent-study/
 3. **API Key 一律环境变量**，`.env` 文件不入库（已在 .gitignore 排除），Spring Boot 中通过 `application.yml` 的 `${DEEPSEEK_API_KEY}` 引用
 4. **学习进度记录**在 README.md 和 docs/learning-plan.md 中，实际进度定期回写更新
 5. **demos 下各目录目前主要是占位**；`00-env/` 有 Java/Python 产出，`01-hello-llm/` 与 `02-tool-use/` 有实验规范 README（Java 按手册天数写进 `backend`），`frontend/` 是统一 Vue 控制台
+6. **stage 内部共用的 `@Bean` 统一放该 stage 的 `config` 子包**（如 `stage04/config`）——凡是同一 stage 内「多个子包、或写入方 + 读取方」必须共用一个实例的 `@Bean`（`EmbeddingModel`、`EmbeddingStore`、`ChatMemory` 存储、该阶段自建的连接池/线程池等），装配在 `stageNN/config`，**不要**塞进 `stageNN` 下某个功能子包（如 `retrieve`、`embedding`）。各功能子包只 `@Autowired` 类型，换实现时只改 `stageNN/config` 那一个 `@Bean`。
+   - 判定标准：被同一 stage 内两个以上子包依赖，或被写入方 + 读取方同时依赖 → 放 `stageNN/config`；只有单一子包内部用 → 留在该子包。
+   - 真正跨 stage 通用的东西（`ChatClient`、CORS 等）才放根 `common/config`。
+   - stage 包可保留**无状态静态工具**（如 `stage04/retrieve/RagSegments`），但其中需要单例的模型/存储必须由 `stageNN/config` 提供、以参数传入。
+   - 现状：`stage04` 已按此整理（`stage04/config/EmbeddingConfig`、`stage04/config/EmbeddingStoreConfig`）；`stage00`～`stage03` 暂未回溯。
 
 ## 已完成的产出
 

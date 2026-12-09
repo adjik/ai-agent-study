@@ -1,4 +1,4 @@
-package com.example.demos.stage04.embedding;
+package com.example.demos.stage04.config;
 
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.bgesmallzhv15q.BgeSmallZhV15QuantizedEmbeddingModel;
@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 阶段 4 的向量化入口配置。
+ * 阶段 4 的向量化模型装配。放在 stage04/config 下，本阶段内所有入库、查询、相似度实验共用这一个实例。
  * <p>
  * 为什么用本地 ONNX 模型而不是调 API：DeepSeek 只提供 chat 接口，{@code POST /embeddings}
  * 实测返回 404，所以向量化只能本地跑。BGE-small-zh-v1.5 的量化版模型文件（约 24MB）

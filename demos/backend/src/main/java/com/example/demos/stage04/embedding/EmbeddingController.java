@@ -32,7 +32,7 @@ public class EmbeddingController {
     private static final int HEAD_SIZE = 8;
 
     /**
-     * 注入的是 EmbeddingConfig 里那一个实例。
+     * 注入的是 stage04/config/EmbeddingConfig 里那一个实例。
      * 后面第 4 天入库、第 6 天检索都用同一个 Bean，保证查询和入库在同一个语义空间里。
      */
     private final EmbeddingModel embeddingModel;

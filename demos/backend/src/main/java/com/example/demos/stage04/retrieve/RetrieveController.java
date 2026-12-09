@@ -9,6 +9,7 @@ import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,13 +39,11 @@ public class RetrieveController {
     /** 默认返回条数。3 条足够覆盖一个问题的答案，又不至于把提示词撑爆。 */
     private static final int DEFAULT_TOP_K = 3;
 
-    private final EmbeddingModel embeddingModel;
-    private final EmbeddingStore<TextSegment> embeddingStore;
+    @Autowired
+    private EmbeddingModel embeddingModel;
 
-    public RetrieveController(EmbeddingModel embeddingModel, EmbeddingStore<TextSegment> embeddingStore) {
-        this.embeddingModel = embeddingModel;
-        this.embeddingStore = embeddingStore;
-    }
+    @Autowired
+    private EmbeddingStore<TextSegment> embeddingStore;
 
     @PostMapping
     public RetrieveResponse retrieve(@RequestBody RetrieveRequest body) {
@@ -52,7 +51,7 @@ public class RetrieveController {
         int topK = body.topK() == null ? DEFAULT_TOP_K : body.topK();
         double minScore = body.minScore() == null ? 0.0 : body.minScore();
 
-        Embedding queryEmbedding = InMemoryRagStore.embed(embeddingModel, question);
+        Embedding queryEmbedding = RagSegments.embed(embeddingModel, question);
         EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
                 .queryEmbedding(queryEmbedding)
                 .maxResults(topK)

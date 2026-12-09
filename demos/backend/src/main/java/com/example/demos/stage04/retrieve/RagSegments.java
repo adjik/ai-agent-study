@@ -4,34 +4,19 @@ import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 /**
- * 向量库装配。今天用进程内的 {@link InMemoryEmbeddingStore}，第 5 天换成 Redis。
+ * RAG 入库/检索共用的小工具：造带元数据的段、把文本算成向量。
  * <p>
- * <b>为什么把类型写成 {@code EmbeddingStore<TextSegment>} 而不是 {@code InMemoryEmbeddingStore}：</b>
- * 第 5 天换仓库时，只要改这一个 {@code @Bean} 的实现，{@code IngestService} 和
- * {@code RetrieveController} 一行都不用动。这就是接口的价值——和阶段 3 的
- * {@code ChatMemory} / {@code ChatMemoryRepository} 是同一组概念。
+ * 这里只放无状态的静态方法。{@code EmbeddingModel} 和 {@code EmbeddingStore} 这两个需要
+ * 全局唯一的实例已移到 common/config 下由 Spring 装配；本类的方法要求调用方把那个
+ * 单例模型当参数传进来，从而保证入库和查询用的是同一个实例。
  * <p>
  * S4-T3 · docs/stage-4.md 第 4 天 · notes/rag.md K8
  */
-@Configuration
-public class InMemoryRagStore {
+public final class RagSegments {
 
-    /**
-     * 进程内向量库，重启即清空。
-     * <p>
-     * 今天先用内存是刻意的：它没有网络、没有索引、没有序列化，出问题时只剩「切块」和
-     * 「embedding」两个变量。等检索链路通了，第 5 天再引入 Redis 这个外部依赖。
-     */
-    @Bean
-    EmbeddingStore<TextSegment> embeddingStore() {
-        return new InMemoryEmbeddingStore<>();
-    }
+    private RagSegments() {}
 
     /**
      * 造一个带元数据的段。元数据在<b>入库时</b>就要带上，检索出来才有得用。

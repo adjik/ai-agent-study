@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -35,13 +36,11 @@ public class IngestService implements ApplicationRunner {
     private static final int CHUNK_SIZE = 300;
     private static final int OVERLAP = 30;
 
-    private final EmbeddingModel embeddingModel;
-    private final EmbeddingStore<TextSegment> embeddingStore;
+    @Autowired
+    private EmbeddingModel embeddingModel;
 
-    public IngestService(EmbeddingModel embeddingModel, EmbeddingStore<TextSegment> embeddingStore) {
-        this.embeddingModel = embeddingModel;
-        this.embeddingStore = embeddingStore;
-    }
+    @Autowired
+    private EmbeddingStore<TextSegment> embeddingStore;
 
     /**
      * 启动时入库。任何一份文档读不到都直接抛，让应用起不来——
@@ -59,8 +58,8 @@ public class IngestService implements ApplicationRunner {
 
             for (int i = 0; i < segments.size(); i++) {
                 // 必须重新造段带元数据：splitter 产出的段没有 file / dept
-                TextSegment segment = InMemoryRagStore.segment(segments.get(i).text(), file, dept, i);
-                embeddingStore.add(InMemoryRagStore.embed(embeddingModel, segment.text()), segment);
+                TextSegment segment = RagSegments.segment(segments.get(i).text(), file, dept, i);
+                embeddingStore.add(RagSegments.embed(embeddingModel, segment.text()), segment);
                 total++;
             }
             log.info("ingested {} segments from {} (dept={})", segments.size(), file, dept);
