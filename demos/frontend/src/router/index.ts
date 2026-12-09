@@ -24,6 +24,7 @@ import GraphView from '@/views/agent-core/GraphView.vue'
 import GuardView from '@/views/agent-core/GuardView.vue'
 import RagEmbeddingView from '@/views/rag/EmbeddingView.vue'
 import RagSplitView from '@/views/rag/SplitView.vue'
+import RagRetrieveView from '@/views/rag/RetrieveView.vue'
 import type { Component } from 'vue'
 
 const viewMap: Record<DemoView, Component> = {
@@ -48,6 +49,7 @@ const viewMap: Record<DemoView, Component> = {
   agentGuard: GuardView,
   ragEmbedding: RagEmbeddingView,
   ragSplit: RagSplitView,
+  ragRetrieve: RagRetrieveView,
   placeholder: PlaceholderView,
 }
 

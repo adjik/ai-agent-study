@@ -5,6 +5,7 @@ const http = createClient(BACKEND.proxyPrefix)
 
 const SIMILARITY_PATH = '/stage/04/embedding/similarity'
 const SPLIT_PATH = '/stage/04/split'
+const RETRIEVE_PATH = '/stage/04/retrieve'
 
 /** 两句话的向量对比结果，字段与后端 SimilarityResponse 一一对应 */
 export interface SimilarityResponse {
@@ -54,9 +55,45 @@ export interface SplitRequest {
   strategy: string
 }
 
+/** 单条检索命中，字段与后端 RetrieveResponse.MatchView 一一对应 */
+export interface MatchView {
+  /** 排名，从 1 开始。第 1 名错了，答案基本就错了 */
+  rank: number
+  /** 余弦相似度 */
+  score: number
+  /** 块来自哪个文件 */
+  file: string
+  /** 部门，第 7 天用它做检索前过滤 */
+  dept: string
+  /** 块的字符数 */
+  chars: number
+  /** 块的完整原文 */
+  text: string
+}
+
+/** 检索结果，字段与后端 RetrieveResponse 一一对应 */
+export interface RetrieveResponse {
+  question: string
+  topK: number
+  minScore: number
+  /** 过了门槛的块数。为 0 说明门槛太高或库里真没有 */
+  totalMatches: number
+  matches: MatchView[]
+}
+
+export interface RetrieveRequest {
+  question: string
+  topK: number
+  /** 相似度硬门槛。设太高会出现「明明库里有，却检索不到」 */
+  minScore: number
+}
+
 export const ragApi = {
   similarity: (payload: SimilarityRequest) =>
     http.post<SimilarityResponse>(SIMILARITY_PATH, payload).then((r) => r.data),
 
   split: (payload: SplitRequest) => http.post<SplitResponse>(SPLIT_PATH, payload).then((r) => r.data),
+
+  retrieve: (payload: RetrieveRequest) =>
+    http.post<RetrieveResponse>(RETRIEVE_PATH, payload).then((r) => r.data),
 }

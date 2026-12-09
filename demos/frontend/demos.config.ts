@@ -33,6 +33,7 @@ export type DemoView =
   | 'agentGuard'
   | 'ragEmbedding'
   | 'ragSplit'
+  | 'ragRetrieve'
   | 'placeholder'
 
 export interface DemoEndpoint {
@@ -520,7 +521,21 @@ export const DEMO_SERVICES: DemoService[] = [
           notes: ['K6 块大小 / 重叠 / 按段落', 'K7 切块丢上下文'],
         },
       },
-      planned('rag', 'retrieve', '检索结果', '/stage/04/retrieve'),
+      {
+        id: 'retrieve',
+        title: '检索结果',
+        description:
+          'POST /api/stage/04/retrieve。把问题 embed 成向量，在库里找最接近的 topK 块，返回 rank / score / file / dept / chars / text。只检索不生成，先确认「找到的块对不对」。',
+        route: '/demos/rag/retrieve',
+        method: 'POST',
+        apiPath: '/stage/04/retrieve',
+        view: 'ragRetrieve',
+        learning: {
+          plan: ['S4-T3'],
+          stageDoc: '第 4 天 · 【写代码】第一次检索',
+          notes: ['K8 入库与 top-k 检索', 'K9 minScore 是硬门槛；向量库永远返回「最像」'],
+        },
+      },
       planned('rag', 'query', '检索问答', '/stage/04/query'),
       planned('rag', 'query-springai', 'Spring AI 对照', '/stage/04/query-springai'),
       planned('rag', 'eval', '检索评估', '/stage/04/eval'),
