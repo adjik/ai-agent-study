@@ -1,5 +1,6 @@
 package com.example.demos.stage04;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -58,6 +59,22 @@ public final class RagFixtures {
         }
         throw new IllegalStateException(
                 "找不到 RAG 夹具目录，已尝试：" + DATA_DIR_CANDIDATES + "。请确认在仓库内启动后端。");
+    }
+
+    /**
+     * 路线 B 的向量落盘目录：和 {@code data/} 平级，已由 {@code .gitignore} 的
+     * {@code vector-data/} 排除，不会入库。
+     * <p>
+     * 不写死相对路径的原因和 {@link #dataDir()} 一样：启动目录不同，相对路径就不同。
+     */
+    public static Path vectorDataDir() {
+        Path dir = dataDir().getParent().resolve("vector-data");
+        try {
+            Files.createDirectories(dir);
+        } catch (IOException e) {
+            throw new IllegalStateException("无法创建向量落盘目录：" + dir, e);
+        }
+        return dir;
     }
 
     /**

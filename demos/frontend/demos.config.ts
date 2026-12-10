@@ -34,6 +34,7 @@ export type DemoView =
   | 'ragEmbedding'
   | 'ragSplit'
   | 'ragRetrieve'
+  | 'ragIngest'
   | 'placeholder'
 
 export interface DemoEndpoint {
@@ -534,6 +535,24 @@ export const DEMO_SERVICES: DemoService[] = [
           plan: ['S4-T3'],
           stageDoc: '第 4 天 · 【写代码】第一次检索',
           notes: ['K8 入库与 top-k 检索', 'K9 minScore 是硬门槛；向量库永远返回「最像」'],
+        },
+      },
+      {
+        id: 'ingest',
+        title: '换仓库 / 重建索引',
+        description:
+          'POST /api/stage/04/ingest。清掉旧的向量数据（路线 A 连 Redis 索引一起 FT.DROPINDEX，路线 B 清内存并重写 index.json），把四份文档重新切块入库，返回 indexed / mode / location / total。改 embedding 模型、改切块参数之后必须走这里。',
+        route: '/demos/rag/ingest',
+        method: 'POST',
+        apiPath: '/stage/04/ingest',
+        view: 'ragIngest',
+        learning: {
+          plan: ['S4-T2'],
+          stageDoc: '第 5 天 · 【写代码】换 Redis：索引、维度、元数据字段',
+          notes: [
+            'K10 向量索引：FT.CREATE / DIM / 距离度量',
+            'K11 策略与仓库分层（≈ ChatMemory 分层）',
+          ],
         },
       },
       planned('rag', 'query', '检索问答', '/stage/04/query'),

@@ -20,6 +20,8 @@
     <properties>
         <java.version>21</java.version>
         <spring-ai.version>2.0.0</spring-ai.version>
+        <!-- 与 langchain4j-community-redis 1.12.1-beta21 要求的 jedis 版本一致 -->
+        <jedis.version>7.2.1</jedis.version>
     </properties>
 
     <dependencies>
@@ -50,6 +52,14 @@
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-embeddings-bge-small-zh-v15-q</artifactId>
+            <version>1.12.1-beta21</version>
+        </dependency>
+        <!--
+            阶段 4 第 5 天：Redis 向量库（路线 A）+ Redis 记忆仓库（第 12 天）。
+        -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-redis</artifactId>
             <version>1.12.1-beta21</version>
         </dependency>
         <dependency>

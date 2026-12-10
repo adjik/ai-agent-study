@@ -6,6 +6,7 @@ const http = createClient(BACKEND.proxyPrefix)
 const SIMILARITY_PATH = '/stage/04/embedding/similarity'
 const SPLIT_PATH = '/stage/04/split'
 const RETRIEVE_PATH = '/stage/04/retrieve'
+const INGEST_PATH = '/stage/04/ingest'
 
 /** 两句话的向量对比结果，字段与后端 SimilarityResponse 一一对应 */
 export interface SimilarityResponse {
@@ -88,6 +89,18 @@ export interface RetrieveRequest {
   minScore: number
 }
 
+/** 重建向量库的结果，字段与后端 IngestService.IngestResult 一一对应 */
+export interface IngestResponse {
+  /** 本次写入的块数 */
+  indexed: number
+  /** A(redis) 或 B(local-file)。换仓库换的就是这个 */
+  mode: string
+  /** 数据落在哪：Redis 索引名或本地文件绝对路径 */
+  location: string
+  /** 入库后库里一共多少条。和 indexed 对不上说明有旧数据没清干净 */
+  total: number
+}
+
 export const ragApi = {
   similarity: (payload: SimilarityRequest) =>
     http.post<SimilarityResponse>(SIMILARITY_PATH, payload).then((r) => r.data),
@@ -96,4 +109,6 @@ export const ragApi = {
 
   retrieve: (payload: RetrieveRequest) =>
     http.post<RetrieveResponse>(RETRIEVE_PATH, payload).then((r) => r.data),
+
+  ingest: () => http.post<IngestResponse>(INGEST_PATH).then((r) => r.data),
 }

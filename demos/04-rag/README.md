@@ -9,6 +9,7 @@ Java 代码不在这里，在统一后端 `demos/backend/src/main/java/com/examp
 | --- | --- |
 | `data/` | 四份虚构公司制度（差旅、请假、运维、合同），RAG 的文档夹具 |
 | `eval/questions.jsonl` | 12 条评估问题：问题 + 期望命中文件 + 期望关键词 |
+| `vector-data/` | **路线 B 的向量落盘目录**（`index.json`），已在 `.gitignore` 中排除。路线 A 不用它，向量在 Redis |
 
 ## 元数据约定
 

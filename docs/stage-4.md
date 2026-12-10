@@ -96,7 +96,7 @@ stage04.redis.port=${REDIS_PORT:6379}
 stage04.redis.password=${REDIS_PASSWORD:}
 stage04.redis.database=${REDIS_DB:0}
 # A = 用 Redis 向量库；B = 向量库在进程内，Redis 只存记忆
-stage04.redis.vector-mode=${STAGE04_VECTOR_MODE:A}
+stage04.redis.vector-mode=${STAGE04_VECTOR_MODE:B}
 ```
 
 连接用一个配置类收口，两条路都从这里拿 `UnifiedJedis`：
@@ -158,8 +158,8 @@ public void run(ApplicationArguments args) {
 - [X] 第 1 天 `【不写代码】` 先看见「模型不知道你公司的事」
 - [X] 第 2 天 `【写代码】` Embedding：把两句话变成两个向量
 - [X] 第 3 天 `【写代码】` 切块：同一份文档切成什么样
-- [ ] 第 4 天 `【写代码】` 第一次检索：向量进库、top-k 出库
-- [ ] 第 5 天 `【写代码】` 换 Redis：索引、维度、元数据字段
+- [X] 第 4 天 `【写代码】` 第一次检索：向量进库、top-k 出库
+- [X] 第 5 天 `【写代码】` 换 Redis：索引、维度、元数据字段
 - [ ] 第 6 天 `【写代码】` 完整链路：检索结果拼进提示词（里程碑）
 - [ ] 第 7 天 `【写代码】` 元数据过滤：查不到别人的部门
 - [ ] 第 8 天 `【写代码】` Spring AI 版同一件事
